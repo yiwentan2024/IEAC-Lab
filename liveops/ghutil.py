@@ -24,13 +24,20 @@ class CmdError(RuntimeError):
         self.cmd, self.returncode = list(map(str, cmd)), returncode
 
 
-def sh(cmd, cwd=None, check=True, env=None):
+def sh(cmd, cwd=None, check=True, env=None, timeout=600):
     """Run a command; transient network failures are retried automatically
-    (SSL/connection/dns blips), real errors fail immediately."""
+    (SSL/connection/dns blips), real errors fail immediately. Commands are
+    bounded by a timeout so a dead dependency cannot hang the run forever."""
     cmd = [str(c) for c in cmd]
     attempt = 0
     while True:
-        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+        try:
+            p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True,
+                               text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            out = exc.stdout.decode('utf-8', 'replace') if isinstance(exc.stdout, bytes) else (exc.stdout or '')
+            err = exc.stderr.decode('utf-8', 'replace') if isinstance(exc.stderr, bytes) else (exc.stderr or '')
+            p = subprocess.CompletedProcess(cmd, 124, out, err + f'\ncommand timed out after {timeout}s')
         if p.returncode == 0 or not _transient(p) or attempt >= RETRY_ATTEMPTS:
             if check and p.returncode != 0:
                 raise CmdError(cmd, p.returncode, p.stdout, p.stderr)

@@ -177,7 +177,7 @@ class TestZhAdjudicationsReproducible(unittest.TestCase):
     """Runs in public clones (the xlsx ships with the repo)."""
 
     RESULT_FIELDS = (
-        'implementation', 'machine_decision', 'evidence_status',
+        'machine_decision', 'evidence_status',
         'failure_codes', 'input_sha256', 'historical_closed_as_of',
         'audit_closed_as_of',
     )

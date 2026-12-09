@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import hashlib
 import json
 import os
 import re
@@ -14,10 +15,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from verifier.closure_audit import VERSION as VERIFIER_VERSION
 from verifier.closure_audit import sha
 
 ROOT = Path(__file__).resolve().parents[1]
+VERIFIER_SHA256 = 'sha256:' + hashlib.sha256(
+    (ROOT / 'verifier/closure_audit.py').read_bytes()).hexdigest()
 PG_ROOT = ROOT / "progressive-gating"
 CASES = PG_ROOT / "cases"
 STAGES = ("dev", "qa", "staging")

@@ -11,7 +11,7 @@ branch, own evidence namespace (evidence/<SID>/), own annotated release/<SID>
 tag whose tagger date is that scenario's real cutoff — and is audited by the
 unmodified closure verifier against the recorded expectations, plus an in-repo
 closure-audit workflow dispatch that must agree. The batch repository is kept
-for review; clean it up manually with
+for inspection; clean it up manually with
 `python -m liveops.cleanup --root <output dir> --yes`.
 """
 from __future__ import annotations
@@ -165,10 +165,14 @@ def inrepo_audit(full: str, sid: str, out_dir: Path, timeout_s=900):
         if done:
             run = done[0]
             art = out_dir / 'inrepo_audit'
-            G.sh(['gh', 'run', 'download', str(run['databaseId']), '--repo', full,
-                  '--name', f'closure-audit-{sid}-{run["databaseId"]}',
-                  '--dir', art.as_posix()], check=False)
             result_file = art / 'result.json'
+            for attempt in range(1, 6):
+                G.sh(['gh', 'run', 'download', str(run['databaseId']), '--repo', full,
+                      '--name', f'closure-audit-{sid}-{run["databaseId"]}',
+                      '--dir', art.as_posix()], check=False)
+                if result_file.is_file():
+                    break
+                time.sleep(10)
             if result_file.is_file():
                 r = json.loads(result_file.read_text())
                 return {'run_id': run['databaseId'], 'url': run['url'],
@@ -268,7 +272,7 @@ def write_matrix(out_root: Path, rows: list, full: str):
         f"{str(r.get('observed_decision')):10} {str(r.get('match')):6} "
         f"{','.join(r.get('extra_codes') or []) or '(none)':22.22} "
         f"{(r.get('inrepo') or {}).get('decision', '-')}" for r in rows]
-    lines += ['', f'batch repository (kept for review): https://github.com/{full}',
+    lines += ['', f'batch repository (kept for inspection): https://github.com/{full}',
               'per-scenario anchors:'] + [
         f"  {r['scenario_id']}: {((r.get('anchors') or {}).get('release_url')
                                   or r.get('repo') or '-')}"

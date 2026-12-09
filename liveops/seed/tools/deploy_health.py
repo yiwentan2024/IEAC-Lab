@@ -70,7 +70,14 @@ def main():
             for attempt, delay in enumerate((0,) + tuple(delays), 1):
                 if delay:
                     time.sleep(delay)
-                p = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True)
+                try:
+                    p = subprocess.run(cmd, cwd=root, env=env, capture_output=True,
+                                       text=True, timeout=300)
+                except subprocess.TimeoutExpired as exc:
+                    out = exc.stdout.decode('utf-8', 'replace') if isinstance(exc.stdout, bytes) else (exc.stdout or '')
+                    err = exc.stderr.decode('utf-8', 'replace') if isinstance(exc.stderr, bytes) else (exc.stderr or '')
+                    p = subprocess.CompletedProcess(cmd, 124, out,
+                                                    err + '\ncommand timed out after 300s')
                 if p.returncode == 0:
                     return p
                 print(f'[deploy{note}] attempt {attempt} failed: '

@@ -35,3 +35,4 @@ class SmokeTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             urllib.request.urlopen(f'{self.base}/missing')
         self.assertEqual(ctx.exception.code, 404)
+        ctx.exception.close()

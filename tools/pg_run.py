@@ -27,7 +27,7 @@ from tools.pg_common import (
     INJECTOR_VERSION,
     PG_ROOT,
     ROOT,
-    VERIFIER_VERSION,
+    VERIFIER_SHA256,
     design_sha,
     load_designs,
     protocol_hash,
@@ -191,7 +191,7 @@ def _run_verifier(case_path: Path, verifier_dir: Path, run_dir: Path) -> dict:
     cmd = [sys.executable] + display_cmd[1:]
     result = run_cmd(cmd, cwd=ROOT, timeout=120, log_path=verifier_dir / "verifier.log")
     (verifier_dir / "verifier_exit.txt").write_text(str(result["exit"]) + "\n", encoding="utf-8")
-    (verifier_dir / "implementation.txt").write_text(VERIFIER_VERSION + "\n", encoding="utf-8")
+    (verifier_dir / "implementation.txt").write_text(VERIFIER_SHA256 + "\n", encoding="utf-8")
     (verifier_dir / "verifier_sha256.txt").write_text(verifier_hash() + "\n", encoding="utf-8")
     (verifier_dir / "input_file_sha256.txt").write_text(sha256_file(case_path) + "\n", encoding="utf-8")
     parsed = None
@@ -217,7 +217,7 @@ def _run_verifier(case_path: Path, verifier_dir: Path, run_dir: Path) -> dict:
         "output_sha256": sha256_file(result_path) if result_path.is_file() else None,
         "verifier_path": "verifier/closure_audit.py",
         "verifier_sha256": verifier_hash(),
-        "implementation": VERIFIER_VERSION,
+        "implementation": VERIFIER_SHA256,
         "machine_decision": parsed.get("machine_decision") if parsed else None,
         "evidence_status": parsed.get("evidence_status") if parsed else None,
         "failure_codes": parsed.get("failure_codes") if parsed else None,

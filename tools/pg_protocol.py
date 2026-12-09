@@ -19,7 +19,7 @@ from tools.pg_common import (
     PG_ROOT,
     QUERY_RULE_HASH,
     ROOT,
-    VERIFIER_VERSION,
+    VERIFIER_SHA256,
     design_sha,
     load_designs,
     read_json,
@@ -193,7 +193,7 @@ def build_protocol() -> dict:
         },
         "verifier": {
             "path": "verifier/closure_audit.py",
-            "implementation": VERIFIER_VERSION,
+            "implementation": VERIFIER_SHA256,
             "modified": False,
             "invocation": "python -m verifier.closure_audit --input <case.json> --output <result.json> --allow-open",
             "expected_codes": {

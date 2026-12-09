@@ -5,8 +5,7 @@ dual-timepoint closure auditor. The auditor decides whether every release
 obligation is closed by evidence that existed before the release cutoff, and
 records the failure codes when it is not.
 
-The repository contains four verification tracks, in the order a reviewer can
-run them:
+The repository contains four verification tracks:
 
 1. **Live operations on GitHub** — `liveops/` performs a complete release
    sequence through real git, GitHub and Docker operations in a temporary
@@ -20,14 +19,14 @@ run them:
 
 ## 1. Live operations: independent verification
 
-`liveops/` is the shortest end-to-end path for an independent reviewer. One
-command creates a temporary private repository under your own GitHub account
-and runs 16 release cycles inside it. Each cycle performs the ordinary
-operations of a release: a code change and pull request, review and merge,
-locally executed unit and secret-scan gates, a three-container deployment with
-real HTTP health probes, alert issues and on-call triage, an annotated tag, a
-GitHub Release, and the built artifact. Every fact the auditor reads is produced
-by one of those operations and remains reviewable on GitHub.
+`liveops/` is the shortest end-to-end path. One command creates a temporary
+private repository under your own GitHub account and runs 16 release cycles
+inside it. Each cycle performs the ordinary operations of a release: a code
+change and pull request, review and merge, locally executed unit and
+secret-scan gates, a three-container deployment with real HTTP health probes,
+alert issues and on-call triage, an annotated tag, a GitHub Release, and the
+built artifact. Every fact the auditor reads is produced by one of those
+operations and remains reviewable on GitHub.
 
 The harness exists because closure auditing depends on release histories that
 exhibit a specific failure mode at a specific time. Such histories are rare in
@@ -104,7 +103,7 @@ recompute:
       --output /tmp/recheck.json --allow-open
   ```
 - the in-repo audit workflow run (URL printed per scenario and stored in
-  `story.json`) must produce the same decision and codes — two independent
+  `story.json`) must produce the same decision and codes — two separate
   executions of the same verifier on the same repository. Its run conclusion
   mirrors the verdict by design: **green = CLOSED, red = OPEN**, and the
   decision plus failure codes are written to the run summary page.
@@ -157,10 +156,20 @@ definition is frozen in `protocols/batch_protocol.md`; the run plan is
 The 3 retrospective cases (ZH-R2/R3/R4) are outside this batch and are covered
 in section 4.
 
-Local execution of all 16 cases:
+Local execution of all 38 A2 design variants, followed by the rebuilt
+retrospective cases:
 
 ```bash
 python -m tools.e2_local_suite
+```
+
+The repaired contract rules R01-R12 are exercised group by group in
+`tests/test_a2_suite.py` (T01-T17). The M1xx mutation run bypasses each
+decisive verifier guard on a throwaway copy and requires a named test to kill
+it; survivors fail the run:
+
+```bash
+python -m tools.a2_mutation
 ```
 
 ## 3. Progressive gating
@@ -261,7 +270,8 @@ The recorded runs used GitHub Actions `ubuntu-24.04` with CPython 3.12.
 python tools/check_frozen_manifest.py                       # frozen package integrity (S9)
 python -m tools.run_frozen_regression --mode smoke --out runs/original_smoke
 python -m unittest discover -s tests -v
-python -m tools.e2_local_suite                              # all 16 controlled cases
+python -m tools.e2_local_suite                              # all 38 A2 design variants
+python -m tools.a2_mutation                                 # M1xx guard-bypass mutation run
 python -m unittest tests.test_owner_records                # retrospective verdicts
 python -m scenarios.build_case --scenario A202 --out runs/try_A202
 python -m verifier.closure_audit --input runs/try_A202/case.json --output runs/try_A202/result.json --allow-open

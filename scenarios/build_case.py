@@ -137,7 +137,7 @@ def base_case():
        'policy':{'version':'P-1','waivable_gates':['scan'], 'waiver_approvers':['release-manager'], 'exclusion_authorities':['qa-lead']},
        'scope':{'service_id':'closure-service','approved_sources':['ci-health'],'finding_observation_complete':True,
                 'collector_attestation':{'complete':True,'query_rule_hash':'sha256:declared-collection-rule',
-                    'collector_version':'e2-lab-v3','source_type':'CONTROLLED_SELF_ATTESTED','inventory_sha256':''}},
+                    'collector_version':'e2-lab','source_type':'CONTROLLED_SELF_ATTESTED','inventory_sha256':''}},
        'raw_signals':raw,'dispositions':disp,'candidates':cands,
        'gates':[{'gate_id':'unit','required':True,'status':'PASS','evaluated_at':'2026-10-19T09:40:00Z'},
                 {'gate_id':'scan','required':True,'status':'PASS','evaluated_at':'2026-10-19T09:42:00Z'},
